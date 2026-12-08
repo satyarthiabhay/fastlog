@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "fastlog",
+  "version-string": "1.0.0",
+  "description": "Header-only asynchronous C++20 logger",
+  "license": "MIT",
+  "dependencies": []
+}

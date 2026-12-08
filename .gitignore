@@ -1,0 +1,11 @@
+build*/
+*.log
+*.log.[0-9]
+*.exe
+*.obj
+Testing/
+.vscode/
+.idea/
+/docs/INTERVIEW_PREP.md
+# Local modernization-extension runtime files, not part of the logger project.
+/.github/modernize/.runtime/agent-hooks/

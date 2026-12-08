@@ -1,0 +1,131 @@
+FASTLOG BASELINE - NO SOURCE CHANGES
+Captured: 2026-12-08
+Workspace: D:\Project\fastlog
+
+ENVIRONMENT
+  OS: Microsoft Windows 11 Home Single Language
+  OS version: 10.0.26300
+  Architecture: 64-bit
+  CPU: 12th Gen Intel(R) Core(TM) i7-12700H
+  Physical cores: 14
+  Logical processors: 20
+  Base clock reported by Windows: 2300 MHz
+  L2 cache: 11776 KB
+  L3 cache: 24576 KB
+  Logical core count: 20
+  Active power scheme: High performance
+  Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c
+  Minimum processor state (AC/DC): 100% / 5%
+  Maximum processor state (AC/DC): 100% / 100%
+  CPU isolation: not configured
+  Linux cpufreq/isolcpus/perf information: not applicable on this Windows host
+  CPU flags: not collected by the available environment
+  Core pinning: benchmark used -1 for producer and backend CPU; Windows pinning is a no-op
+  Huge pages/NUMA/IRQ isolation: not available or not verified
+
+TOOLCHAIN
+  Compiler: GCC 16.2.0 (MSYS2 UCRT64)
+  CMake: 4.5.1
+  Ninja: 1.13.2
+  Release benchmark build command:
+    C:\msys64\ucrt64\bin\g++.exe -std=c++20 -O3 -march=native
+      -Wall -Wextra -Wpedantic -Wconversion -Wshadow -pthread
+      -Iinclude benchmarks\bench_latency.cpp
+      -o build-baseline\release\bench_latency.exe
+  Benchmark command (all 5 runs):
+    build-baseline\release\bench_latency.exe
+      --threads 1,2,4 --msgs 200000 --gap-ns 1000
+      --backend-cpu -1 --first-cpu -1 --spin
+
+BUILD / TEST STATUS
+  CMake 4.5.1 configuration succeeded with GCC for Release, TSan, ASan, and UBSan.
+  CMake compilation and direct compilation are blocked by an existing test portability issue:
+    tests\test_main.cpp:159:36: error: 'timegm' was not declared in this scope
+  This baseline changed no source.
+  A temporary copy of test_main.cpp was used to replace timegm(&tm) with _mkgmtime(&tm)
+  only to probe sanitizer tooling. ASan and UBSan could not link because this MinGW
+  installation does not provide -lasan or -lubsan. TSan was not runnable through the
+  available toolchain/runtime. These are environment/toolchain results, not sanitizer passes.
+
+  CMake TSan, ASan, and UBSan build attempts all stopped at the same timegm compile issue
+  before sanitizer execution. No sanitizer reports or race findings were obtained.
+
+BASELINE BENCHMARK
+  Messages per producer thread: 200000
+  Inter-call pacing: 1000 ns busy-wait
+  Ring: 8 MiB
+  Full policy: Drop
+  Tick calibration: 0.372 ns/tick
+  Hardware threads reported by C++: 20
+  Backend: spin mode requested, CPU pinning disabled by --backend-cpu -1
+  Warm-up: 2000 log calls per producer thread
+  Repetitions: 5
+
+  The table below is the median of the five measured p50/p99.9 values.
+  It is not a performance guarantee.
+
+  fastlog async lock-free
+    1 thread: p50 17 ns, p99.9 1059 ns
+    2 threads: p50 17 ns, p99.9 1056 ns
+    4 threads: p50 17 ns, p99.9 1006 ns
+
+  mutex + snprintf sync
+    1 thread: p50 453 ns, p99.9 1781 ns
+    2 threads: p50 589 ns, p99.9 74884 ns
+    4 threads: p50 827 ns, p99.9 196954 ns
+
+  Raw fastlog p50 and p99.9 values from runs 1-5:
+    1 thread: p50 [18,17,17,19,17] ns; p99.9 [1051,969,1094,1059,1691] ns
+    2 threads: p50 [17,17,17,17,17] ns; p99.9 [1056,1049,1145,1051,1149] ns
+    4 threads: p50 [18,17,17,17,17] ns; p99.9 [1089,917,1006,1029,957] ns
+
+  Raw mutex p50 and p99.9 values from runs 1-5:
+    1 thread: p50 [477,453,452,472,445] ns; p99.9 [3891,1781,1553,2045,1769] ns
+    2 threads: p50 [585,589,592,594,584] ns; p99.9 [78598,76859,71756,59977,74884] ns
+    4 threads: p50 [827,824,830,827,827] ns; p99.9 [169038,196954,230360,183266,223851] ns
+
+  All 5 runs showed 0 fastlog drops for 1, 2, and 4 threads.
+  Maximum values and raw full tables are retained in the benchmark run output above,
+  and this file intentionally does not extrapolate them into a cross-machine result.
+
+COMPETITOR BASELINE
+  Quill: target not present; no optional benchmark target was added during baseline.
+  fmtlog: target not present; no optional benchmark target was added during baseline.
+  spdlog: CMake has optional find_package(spdlog) support, but no spdlog installation
+  was detected in this environment and it was not included in the benchmark run.
+  The benchmark binary therefore contains only the measured fastlog and mutex rows.
+
+REPRODUCIBILITY LIMITATIONS
+  - Windows core pinning is a no-op in benchmarks/bench_latency.cpp.
+  - No isolated cores or verified CPU governor tuning is available.
+  - The Windows power plan was High performance; AC/DC processor limits are recorded.
+  - The existing source has a POSIX-only timegm use in tests and does not currently build
+    in this baseline MinGW environment.
+  - The current MinGW runtime lacks ASan/UBSan import libraries; no passing sanitizer
+    baseline is claimed.
+
+POST-CORE-BUILD BENCHMARK
+  Five additional runs used the same command and settings after restoring the 40-byte
+  record header and fixing portable tests/backend format parsing.
+  fastlog p50 median:
+    1 thread: 16 ns
+    2 threads: 16 ns
+    4 threads: 17 ns
+  fastlog p99.9 median:
+    1 thread: 944 ns
+    2 threads: 1083 ns
+    4 threads: 946 ns
+  These rows are run-noise-sensitive and do not supersede the Phase 0 baseline.
+
+FINAL-VERIFICATION RUN
+  Command: build-final\bench_latency.exe --threads 1,2,4 --msgs 200000
+  --gap-ns 1000 --backend-cpu -1 --first-cpu -1 --spin
+  fastlog:
+    1 thread: p50 17 ns, p99.9 1568 ns
+    2 threads: p50 19 ns, p99.9 1178 ns
+    4 threads: p50 17 ns, p99.9 1036 ns
+  mutex + snprintf:
+    1 thread: p50 472 ns, p99.9 5766 ns
+    2 threads: p50 595 ns, p99.9 71156 ns
+    4 threads: p50 827 ns, p99.9 169198 ns
+  Dropped count: 0 for every fastlog row.

@@ -1,0 +1,14 @@
+Checks: >
+  bugprone-*,
+  performance-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  modernize-*,
+  readability-*,
+  -modernize-use-trailing-return-type
+WarningsAsErrors: >
+  bugprone-*,
+  performance-*,
+  concurrency-*,
+  cppcoreguidelines-*
+HeaderFilterRegex: 'include/fastlog/'
